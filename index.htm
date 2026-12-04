@@ -330,4 +330,318 @@
             </div>
 
             <div class="form-group">
-                <label for="address">Leveransadress (gatuadress, postnummer, ort):</label
+                <label for="address">Leveransadress (gatuadress, postnummer, ort):</label>
+                <input type="text" id="address" name="Adress" required placeholder="Gatuadress, postnummer och ort">
+            </div>
+
+            <div class="form-group">
+                <label for="message">Meddelande / Övriga önskemål (valfritt):</label>
+                <textarea id="message" name="Meddelande" rows="3" placeholder="T.ex. specialmått eller färgönskemål..."></textarea>
+            </div>
+
+            <button type="submit" class="action-btn btn-green" onclick="prepareOrder(event)">Skicka förfrågan / Beställning</button>
+        </form>
+
+        <button type="button" class="action-btn btn-secondary" onclick="resetFerrule()">Rensa allt</button>
+
+        <div class="yellow-box">
+            Vid frågor eller funderingar, maila oss på:<br>
+            <a href="mailto:bilger.christian@gmail.com">bilger.christian@gmail.com</a><br><br>
+            📸 Se färdiga designer och följ oss på Instagram:<br>
+            <a href="https://www.instagram.com/cbt.customworks/" target="_blank" rel="noopener">@CBT.customworks</a>
+        </div>
+    </div>
+
+    <footer>
+        © 2026 CBT AB. Alla rättigheter reserverade.<br>
+        Detta verktyg och dess designförslag är skyddade av upphovsrätt.<br>
+        <span style="margin-top: 5px; display: inline-block;">Version: <span class="version-tag">v3.4</span></span>
+    </footer>
+
+    <script>
+        const colors = [
+            { name: "Svart", hex: "#111111" },
+            { name: "Grå", hex: "#888888" },
+            { name: "Vit", hex: "#ffffff" },
+            { name: "Brun", hex: "#795548" },
+            { name: "Röd", hex: "#e74c3c" },
+            { name: "Ruby Red", hex: "#8b0000" },
+            { name: "Blå", hex: "#3498db" },
+            { name: "Mörkblå", hex: "#1b2a4a" },
+            { name: "Grön", hex: "#2ecc71" },
+            { name: "Velvet Green", hex: "#1b4d3e" },
+            { name: "Turkos", hex: "#1abc9c" },
+            { name: "Gul", hex: "#f1c40f" },
+            { name: "Golden Yellow", hex: "#f0be11" },
+            { name: "Orange", hex: "#e67e22" },
+            { name: "Lila", hex: "#9b59b6" },
+            { name: "Rosa", hex: "#ff69b4" },
+            { name: "Brons", hex: "#a57c00" },
+            { name: "Coffee Gold", hex: "#b87328" },
+            { name: "Silver", hex: "#d0d3d4" },
+            { name: "Guld", hex: "#d99b16" }
+        ];
+
+        let selectedColor = colors[0].hex;
+        const totalSegments = 50;
+        const maxUniqueColors = 4;
+
+        const paletteContainer = document.getElementById("palette");
+        colors.forEach((col, index) => {
+            const item = document.createElement("div");
+            item.className = "color-item";
+            if (index === 0) item.classList.add("selected");
+
+            const btn = document.createElement("div");
+            btn.className = "color-btn";
+            btn.style.backgroundColor = col.hex;
+
+            const label = document.createElement("span");
+            label.className = "color-name";
+            label.innerText = col.name;
+
+            item.appendChild(btn);
+            item.appendChild(label);
+
+            item.onclick = () => {
+                document.querySelectorAll(".color-item").forEach(i => i.classList.remove("selected"));
+                item.classList.add("selected");
+                selectedColor = col.hex;
+            };
+            paletteContainer.appendChild(item);
+        });
+
+        const ferruleContainer = document.getElementById("ferrule");
+        const topWidth = 150;
+        const baseWidth = 187.5;
+
+        for (let i = 1; i <= totalSegments; i++) {
+            const segment = document.createElement("div");
+            segment.className = "segment";
+            let currentWidth = topWidth + (baseWidth - topWidth) * ((i - 1) / (totalSegments - 1));
+            segment.style.width = currentWidth + "px";
+            ferruleContainer.appendChild(segment);
+        }
+
+        let isDrawing = false;
+
+        function paintSegment(element) {
+            if (!element) return;
+            const segment = element.closest ? element.closest(".segment") : element;
+            if (!segment || !segment.classList.contains("segment")) return;
+
+            const currentColors = getUsedColors();
+            const isAlreadyColored = segment.dataset.colored === "true";
+            const isAlreadyUsedInOther = currentColors.includes(selectedColor.toLowerCase());
+
+            if (!isAlreadyUsedInOther && !isAlreadyColored && currentColors.length >= maxUniqueColors) {
+                document.getElementById("warning-text").innerText = "Du kan max använda 4 olika färger per ferrule!";
+                return;
+            }
+
+            document.getElementById("warning-text").innerText = "";
+            segment.style.backgroundColor = selectedColor;
+            segment.style.border = "0.5px solid #d0d0d0";
+            segment.dataset.colored = "true";
+            segment.dataset.colorHex = selectedColor.toLowerCase();
+            updateOrderMode();
+        }
+
+        ferruleContainer.addEventListener("mousedown", (e) => {
+            isDrawing = true;
+            paintSegment(e.target);
+        });
+
+        ferruleContainer.addEventListener("mouseover", (e) => {
+            if (isDrawing) {
+                paintSegment(e.target);
+            }
+        });
+
+        document.addEventListener("mouseup", () => {
+            isDrawing = false;
+        });
+
+        ferruleContainer.addEventListener("touchstart", (e) => {
+            isDrawing = true;
+            let touch = e.touches[0];
+            let target = document.elementFromPoint(touch.clientX, touch.clientY);
+            if (target) paintSegment(target);
+        }, { passive: false });
+
+        ferruleContainer.addEventListener("touchmove", (e) => {
+            if (isDrawing) {
+                e.preventDefault();
+                let touch = e.touches[0];
+                let target = document.elementFromPoint(touch.clientX, touch.clientY);
+                if (target) paintSegment(target);
+            }
+        }, { passive: false });
+
+        document.addEventListener("touchend", () => {
+            isDrawing = false;
+        });
+
+        function getUsedColors() {
+            let used = [];
+            document.querySelectorAll(".segment").forEach(seg => {
+                if (seg.dataset.colored === "true") {
+                    let hex = seg.dataset.colorHex;
+                    if (!used.includes(hex)) {
+                        used.push(hex);
+                    }
+                }
+            });
+            return used;
+        }
+
+        function hasAnyColoredSegment() {
+            let anyColored = false;
+            document.querySelectorAll(".segment").forEach(seg => {
+                if (seg.dataset.colored === "true") anyColored = true;
+            });
+            return anyColored;
+        }
+
+        function updateOrderMode() {
+            const instagramName = document.getElementById("instagramDesign").value.trim();
+            const qtyInput = document.getElementById("quantity");
+            const qtyLabel = document.getElementById("quantityLabel");
+            const reamerChecked = document.getElementById("reamerTool").checked;
+            const reamerLabel = document.getElementById("reamerLabel");
+            const qty = parseInt(qtyInput.value, 10) || 0;
+            const anyColored = hasAnyColoredSegment();
+
+            if (reamerChecked && qty === 0 && !anyColored) {
+                qtyInput.min = "0";
+                qtyLabel.innerText = "Antal ferruler (0 st vid enbart brotschverktyg):";
+                reamerLabel.innerText = "Lägg till brotschverktyg (199 kr – enbart verktyg)";
+            } else if (instagramName && !anyColored) {
+                qtyInput.min = reamerChecked ? "0" : "1";
+                qtyLabel.innerText = "Antal ferruler (färdig Instagram-modell, inget minsta antal):";
+                reamerLabel.innerText = qty > 0
+                    ? "Lägg till brotschverktyg (149 kr vid köp av ferruler)"
+                    : "Lägg till brotschverktyg (149 kr vid köp av ferruler / 199 kr enbart verktyg)";
+            } else {
+                qtyInput.min = reamerChecked ? "0" : "10";
+                qtyLabel.innerText = "Antal ferruler (minst 10 st för custom-design, eller 0 för enbart verktyg):";
+                reamerLabel.innerText = qty > 0
+                    ? "Lägg till brotschverktyg (149 kr vid köp av ferruler)"
+                    : "Lägg till brotschverktyg (149 kr vid köp av ferruler / 199 kr enbart verktyg)";
+            }
+        }
+
+        function resetFerrule() {
+            document.querySelectorAll(".segment").forEach(seg => {
+                seg.style.backgroundColor = "transparent";
+                seg.style.border = "1px dashed #b0b0b0";
+                delete seg.dataset.colored;
+                delete seg.dataset.colorHex;
+            });
+            document.getElementById("warning-text").innerText = "";
+            updateOrderMode();
+        }
+
+        function prepareOrder(event) {
+            const instagramName = document.getElementById("instagramDesign").value.trim();
+            const qty = parseInt(document.getElementById("quantity").value, 10);
+            const reamerChecked = document.getElementById("reamerTool").checked;
+
+            document.querySelectorAll(".dynamic-ring-input").forEach(el => el.remove());
+            const form = document.getElementById("orderForm");
+
+            let allColored = true;
+            let anyColored = false;
+            const segments = document.querySelectorAll(".segment");
+
+            segments.forEach(seg => {
+                if (seg.dataset.colored === "true") {
+                    anyColored = true;
+                } else {
+                    allColored = false;
+                }
+            });
+
+            if (isNaN(qty) || qty < 0) {
+                event.preventDefault();
+                document.getElementById("warning-text").innerText = "Ange ett giltigt antal (0 eller fler).";
+                return;
+            }
+
+            if (qty === 0 && !reamerChecked) {
+                event.preventDefault();
+                document.getElementById("warning-text").innerText = "Ange antal ferruler eller kryssa i brotschverktyget.";
+                return;
+            }
+
+            if (qty === 0 && anyColored) {
+                event.preventDefault();
+                document.getElementById("warning-text").innerText = "Du har målat en ferrule men angett 0 i antal. Öka antalet eller rensa ferrulen.";
+                return;
+            }
+
+            if (qty > 0 && !instagramName && !anyColored) {
+                event.preventDefault();
+                document.getElementById("warning-text").innerText = "Du måste färglägga alla ringar ELLER ange namnet på en färdig design från Instagram!";
+                return;
+            }
+
+            if (qty > 0 && !instagramName && !allColored) {
+                event.preventDefault();
+                document.getElementById("warning-text").innerText = "Du måste färglägga alla ringar eller ange en färdig Instagram-design.";
+                return;
+            }
+
+            if (qty > 0 && anyColored && qty < 10) {
+                event.preventDefault();
+                document.getElementById("warning-text").innerText = "Minsta antal för custom-design är 10 st!";
+                return;
+            }
+
+            let ferruleSum = 0;
+            let orderSummaryParts = [];
+
+            if (qty > 0) {
+                if (anyColored) {
+                    ferruleSum = qty * 30;
+                    orderSummaryParts.push(`Custom-design ${qty} st × 30 kr (${ferruleSum} kr)`);
+                } else {
+                    ferruleSum = qty * 25;
+                    orderSummaryParts.push(`Instagram-modell ${qty} st × 25 kr (${ferruleSum} kr)`);
+                }
+            }
+
+            let reamerPrice = 0;
+            if (reamerChecked) {
+                reamerPrice = qty > 0 ? 149 : 199;
+                orderSummaryParts.push(`Brotschverktyg (${reamerPrice} kr)`);
+            }
+
+            const totalSum = ferruleSum + reamerPrice;
+
+            let orderTypeInput = document.createElement("input");
+            orderTypeInput.type = "hidden";
+            orderTypeInput.name = "Bestallningstyp_Pris";
+            orderTypeInput.className = "dynamic-ring-input";
+            orderTypeInput.value = `${orderSummaryParts.join(" + ")} - Totalt ca ${totalSum} kr`;
+            form.appendChild(orderTypeInput);
+
+            if (qty > 0 && anyColored) {
+                segments.forEach((seg, index) => {
+                    const currentHex = seg.dataset.colorHex;
+                    const foundColor = colors.find(c => c.hex.toLowerCase() === currentHex);
+                    const colorName = foundColor ? foundColor.name : "Ej färgad";
+
+                    let input = document.createElement("input");
+                    input.type = "hidden";
+                    input.name = `Ring_${index + 1}`;
+                    input.value = colorName;
+                    input.className = "dynamic-ring-input";
+                    form.appendChild(input);
+                });
+            }
+        }
+    </script>
+
+</body>
+</html>
