@@ -307,4 +307,27 @@
             </div>
 
             <div class="checkbox-group">
-                <label class="checkbox-label" for="ream
+                <label class="checkbox-label" for="reamerTool">
+                    <input type="checkbox" id="reamerTool" name="Brotschverktyg" value="Ja" onchange="updateOrderMode()">
+                    <span id="reamerLabel">Lägg till brotschverktyg (149 kr vid köp av ferruler / 199 kr enbart verktyg)</span>
+                </label>
+                <span id="reamerHint" style="font-size: 12px; color: #666; display: block; margin-top: 6px; margin-left: 28px;">Vill du bara beställa brotschverktyget? Sätt antal ferruler till 0.</span>
+            </div>
+
+            <div class="form-group">
+                <label for="name">Ditt namn:</label>
+                <input type="text" id="name" name="Namn" required placeholder="För- och efternamn">
+            </div>
+
+            <div class="form-group">
+                <label for="email">Din e-postadress:</label>
+                <input type="email" id="email" name="Email" required placeholder="din.epost@exempel.se">
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Telefonnummer:</label>
+                <input type="tel" id="phone" name="Telefonnummer" required placeholder="T.ex. 070-123 45 67">
+            </div>
+
+            <div class="form-group">
+                <label for="address">Leveransadress (gatuadress, postnummer, ort):</label
