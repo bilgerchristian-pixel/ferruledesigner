@@ -25,7 +25,7 @@
         }
         h1 { margin-bottom: 5px; }
         p { color: #666; margin-bottom: 20px; }
-        
+
         .palette {
             display: flex;
             justify-content: center;
@@ -74,13 +74,13 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            height: 330px; 
+            height: 330px;
             justify-content: space-between;
             touch-action: none;
         }
 
         .segment {
-            height: 5.25px; 
+            height: 5.25px;
             background-color: transparent;
             border: 1px dashed #b0b0b0;
             cursor: pointer;
@@ -266,4 +266,45 @@
         <div class="price-badge">
             🏷️ Färdiga modeller från Instagram: 25 kr / st (så långt lagret räcker)<br>
             🎨 Custom-designade ferruler: 30 kr / st (minst 10 st)<br>
-            🔧 Brotschverktyg: 149 kr vid
+            🔧 Brotschverktyg: 149 kr vid köp av ferruler | 199 kr enbart verktyg
+        </div>
+
+        <div class="info-box">
+            <strong>Produktinformation & Beställning:</strong><br>
+            • <strong>Storlek:</strong> Välj mellan <strong>.355"</strong> (förvalt) eller <strong>.370"</strong> i formuläret nedan.<br>
+            • <strong>Mått:</strong> Standardhöjd 25 mm, uppdelad i 0,5mm-segment.<br>
+            • <strong>Pris & Antal:</strong> Färdiga modeller från Instagram kostar <strong>25 kr/st</strong> (så långt lagret räcker, inget minsta antal). Egna custom-designer kostar <strong>30 kr/st</strong> med minsta beställning på 10 st.<br>
+            • <strong>Brotschverktyg:</strong> Kan läggas till för <strong>149 kr</strong> i samband med ferrulebeställning, eller beställas separat för <strong>199 kr</strong>.<br>
+            • Max 4 färger per ferrule (även vit måste färgläggas i verktyget).<br>
+            • <strong>Färgåtergivning:</strong> Färgerna som visas på skärmen kan skilja sig något från det slutgiltiga resultatet i verkligheten p.g.a. olika skärminställningar och materialegenskaper.<br>
+            • <strong>Så går det till:</strong> När du skickar in din förfrågan går jag igenom designen och återkommer med eventuell feedback eller avstämning innan vi bekräftar beställningen och sätter igång. Leveranstid är normalt 1–4 dagar efter bekräftad order.<br>
+            • <strong>Specialmått & specialdesign:</strong> Önskar du specialdesign med andra mått eller har andra specifika önskemål? Skicka ett mejl för förfrågan till <a href="mailto:bilger.christian@gmail.com">bilger.christian@gmail.com</a>.<br>
+            <br>
+            <em>Saknar du någon färg? Skriv det i meddelandefältet!</em>
+        </div>
+
+        <form id="orderForm" action="https://api.web3forms.com/submit" method="POST">
+            <input type="hidden" name="access_key" value="ec8da954-4a43-4879-98fb-23d4fc43336d">
+            <input type="hidden" name="subject" value="Prisförfrågan / Beställning av Golf Ferrule">
+
+            <div class="form-group">
+                <label for="size">Storlek:</label>
+                <select id="size" name="Storlek">
+                    <option value=".355"" selected>.355"</option>
+                    <option value=".370"">.370"</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="instagramDesign">Färdig design från Instagram (25 kr/st, valfritt):</label>
+                <input type="text" id="instagramDesign" name="Instagram_Design" placeholder="T.ex. 'Tiger Special' (så långt lagret räcker)" oninput="updateOrderMode()">
+                <span style="font-size: 12px; color: #666; display: block; margin-top: 4px;">Fyller du i en färdig modell här finns inget minsta antal och du behöver inte måla ferrulen ovan.</span>
+            </div>
+
+            <div class="form-group">
+                <label for="quantity" id="quantityLabel">Antal ferruler (minst 10 st för custom-design):</label>
+                <input type="number" id="quantity" name="Antal_St" min="10" value="10" required oninput="updateOrderMode()">
+            </div>
+
+            <div class="checkbox-group">
+                <label class="checkbox-label" for="ream
