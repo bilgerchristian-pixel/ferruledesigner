@@ -64,106 +64,56 @@
         .ferrule-box {
             display: inline-block;
             background: #fff;
-            padding: 28px 36px;
-            border-radius: 16px;
-            box-shadow: 0 10px 24px rgba(0,0,0,0.12);
+            padding: 25px 35px;
+            border-radius: 12px;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.1);
             margin-bottom: 10px;
-        }
-
-        .ferrule-3d-wrap {
-            position: relative;
-            display: inline-flex;
-            flex-direction: column;
-            align-items: center;
-            filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.22));
-        }
-
-        /* Övre hålet (perspektiv-topp) */
-        .ferrule-top-cap {
-            width: 150px;
-            height: 28px;
-            border-radius: 50%;
-            background: radial-gradient(ellipse at center,
-                #1d1d1f 0%,
-                #2d2d30 56%,
-                #6e6e73 66%,
-                #b8b8be 74%,
-                #e5e5e8 100%
-            );
-            border: 1px solid rgba(0,0,0,0.25);
-            box-shadow: inset 0 3px 6px rgba(0,0,0,0.55);
-            margin-bottom: -14px;
-            z-index: 3;
-            pointer-events: none;
         }
 
         #ferrule {
             display: flex;
             flex-direction: column;
             align-items: center;
-            height: 320px;
+            height: 330px;
             justify-content: space-between;
             touch-action: none;
-            position: relative;
-            z-index: 2;
         }
 
         .segment {
             position: relative;
-            height: 6.4px;
+            height: 5.25px;
             background-color: transparent;
-            border-top: 1px dashed rgba(90, 90, 95, 0.45);
-            border-bottom: 1px dashed rgba(90, 90, 95, 0.25);
+            border: 1px dashed #b0b0b0;
             cursor: pointer;
+            border-radius: 1px;
             user-select: none;
             -webkit-user-drag: none;
             overflow: hidden;
         }
 
-        /* Cylindrisk 3D-skuggning + glans + lätt lagerstruktur */
-        .segment::after {
+        /* Diskret 3D-glans som inte dödar färgen */
+        .segment.colored {
+            border: 0.5px solid rgba(0,0,0,0.14);
+        }
+        .segment.colored::after {
             content: "";
             position: absolute;
             inset: 0;
             pointer-events: none;
-            background:
-                repeating-linear-gradient(
-                    to bottom,
-                    rgba(255,255,255,0.06) 0px,
-                    rgba(255,255,255,0.06) 1px,
-                    rgba(0,0,0,0.08) 2px,
-                    rgba(0,0,0,0.08) 3px
-                ),
-                linear-gradient(
-                    to right,
-                    rgba(0,0,0,0.48) 0%,
-                    rgba(0,0,0,0.14) 16%,
-                    rgba(255,255,255,0.34) 33%,
-                    rgba(255,255,255,0.06) 52%,
-                    rgba(0,0,0,0.22) 82%,
-                    rgba(0,0,0,0.55) 100%
-                );
-        }
-
-        .segment.colored {
-            border-top: 1px solid rgba(0,0,0,0.08);
-            border-bottom: 1px solid rgba(0,0,0,0.12);
-        }
-
-        .segment.first-seg {
-            border-top-left-radius: 75px 14px;
-            border-top-right-radius: 75px 14px;
-        }
-
-        .segment.last-seg {
-            height: 16px;
-            border-bottom-left-radius: 94px 16px;
-            border-bottom-right-radius: 94px 16px;
-            box-shadow: inset 0 -5px 8px rgba(0,0,0,0.35);
+            background: linear-gradient(
+                to right,
+                rgba(0,0,0,0.24) 0%,
+                rgba(0,0,0,0.04) 22%,
+                rgba(255,255,255,0.24) 38%,
+                rgba(255,255,255,0.0) 56%,
+                rgba(0,0,0,0.10) 84%,
+                rgba(0,0,0,0.28) 100%
+            );
         }
 
         .segment:hover {
-            filter: brightness(1.06);
+            opacity: 0.88;
+            border-color: #333;
         }
 
         #warning-text {
@@ -331,10 +281,7 @@
         <div id="warning-text"></div>
 
         <div class="ferrule-box">
-            <div class="ferrule-3d-wrap">
-                <div class="ferrule-top-cap"></div>
-                <div id="ferrule"></div>
-            </div>
+            <div id="ferrule"></div>
         </div>
         <br>
         <span style="font-size: 13px; color: #666; font-weight: bold; display: block; margin-bottom: 15px;">↑ Toppen av klubban (smal, 12mm) | Basen nedåt (bred, 14mm) ↓</span>
@@ -431,7 +378,7 @@
     <footer>
         © 2026 CBT AB. Alla rättigheter reserverade.<br>
         Detta verktyg och dess designförslag är skyddade av upphovsrätt.<br>
-        <span style="margin-top: 5px; display: inline-block;">Version: <span class="version-tag">v3.5</span></span>
+        <span style="margin-top: 5px; display: inline-block;">Version: <span class="version-tag">v3.5.1</span></span>
     </footer>
 
     <script>
@@ -501,8 +448,6 @@
         for (let i = 1; i <= totalSegments; i++) {
             const segment = document.createElement("div");
             segment.className = "segment";
-            if (i === 1) segment.classList.add("first-seg");
-            if (i === totalSegments) segment.classList.add("last-seg");
             let currentWidth = topWidth + (baseWidth - topWidth) * ((i - 1) / (totalSegments - 1));
             segment.style.width = currentWidth + "px";
             ferruleContainer.appendChild(segment);
